@@ -26,12 +26,12 @@ class DatabasePolicy
 			return Response::allow();
 		}
     if ($user === null) {
-        return Response::deny('You must be logged in to access this hidden database.');
+        return Response::deny('You cannot view this database because it is not public and you do not own it!');
     }
 		if($user->hasRole('admin') || $user->id === $database->user_id) {
 			return Response::allow();
 		}
-		return Response::deny('You must be logged in to access this hidden database.');
+		return Response::deny('You cannot view this database because it is not public and you do not own it!');
 	}
 
 	/**
@@ -110,12 +110,12 @@ class DatabasePolicy
 			return Response::allow();
 		}
     if ($user === null) {
-        return Response::deny('You must be logged in to access this hidden database.');
+        return Response::deny('You cannot download this database because it is not public and you do not own it!');
     }
 		if($user->hasRole('admin') || $user->id === $database->user_id) {
 			return Response::allow();
 		}
-		return Response::deny('You may not download this database because it is currently hidden!');
+		return Response::deny('You cannot download this database because it is not public and you do not own it!');
 	}
 
 	/**

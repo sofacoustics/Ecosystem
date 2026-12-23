@@ -41,7 +41,7 @@ class DatafilePolicy
 		}
 		return $access ?? false
 			? Response::allow()
-			: Response::deny('You may not access this datafile!');
+			: Response::deny('You cannot view this datafile because it is not public and you do not own it!');
 	}
 
 	/**

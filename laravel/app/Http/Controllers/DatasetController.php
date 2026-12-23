@@ -24,7 +24,20 @@ class DatasetController extends Controller
 	 */
 	public function index()
 	{
-		$datasets = \App\Models\Dataset::all();
+		// Guests: datasets of visible databases only; users: plus their own databases; admins: all.
+		$user = auth()->user();
+		$datasets = Dataset::with('database')
+			->when(!$user?->hasRole('admin'), function ($query) use ($user) {
+				$query->whereHas('database', function ($db) use ($user) {
+					// explicit grouping so the OR does not escape the relation constraint
+					$db->where(function ($w) use ($user) {
+						$w->where('visible', 1);
+						if ($user)
+							$w->orWhere('user_id', $user->id);
+					});
+				});
+			})
+			->get();
 		return view('datasets.index', ['datasets' => $datasets]);
 	}
 
