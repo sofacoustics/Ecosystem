@@ -17,6 +17,28 @@ class Dataset extends Model
 			'id', 'name', 'description', 'database_id'
 	];
 
+	/*
+	 * Characters not allowed in dataset names (names are used as file/folder names in downloads
+	 * and RADAR uploads). Also used by the bulk upload (DatabaseUpload, incl. its JavaScript).
+	 */
+	const NAME_FORBIDDEN_CHARS = '<>:&"\\|?*/';
+
+	/*
+	 * Return null if $name is a valid dataset name, otherwise a short description of the problem.
+	 * (Uniqueness within the database is not checked here.)
+	 */
+	public static function nameProblem($name): ?string
+	{
+		$name = (string) $name;
+		if (trim($name) === '')
+			return 'empty name';
+		if (mb_strlen($name) > 255)
+			return 'longer than 255 characters';
+		if (strpbrk($name, self::NAME_FORBIDDEN_CHARS) !== false)
+			return 'contains one of ' . self::NAME_FORBIDDEN_CHARS;
+		return null;
+	}
+
 	protected static function boot()
 	{
 		parent::boot();

@@ -387,6 +387,22 @@
 		data = _checkAll(data);
 	});
 			
+	// Dataset name rules, same as on the server (App\Models\Dataset::nameProblem). Returns null if OK.
+	const datasetNameForbiddenChars = @js(\App\Models\Dataset::NAME_FORBIDDEN_CHARS);
+	function datasetNameProblem(name, descr)
+	{
+		if (name.trim() === "") return "empty name";
+		if (name.length > 255) return "longer than 255 characters";
+		let found = [...datasetNameForbiddenChars].filter((c) => name.includes(c));
+		if (found.length) return "contains " + found.join(" ");
+		if (descr.length > 255) return "description longer than 255 characters";
+		return null;
+	}
+	function escapeHtml(str)
+	{
+		return String(str).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+	}
+
 		// Apply the filter and prepare tables with filenames for the upload
 		//  Updated variables: dirMode, 
 	$js('doFilter', (data) => 
@@ -458,6 +474,7 @@
 		let descr_array = []; // array with filtered descriptions
 		let fn_array = []; // 2D array of filtered filenames (outer dim: datasets, inner dim: datafile defs)
 		let dsn_cnt = 0; skipped_cnt = 0; matched_cnt = 0; conflict_cnt = 0;
+		let invalidNames = []; // generated dataset names which are not allowed (see datasetNameProblem)
 		let existingFilesMetadata = $wire.get('existingFilesMetadata');
 		let datasetdefIds = $wire.get('datasetdefIds');
 		for (let i = 0; i < data.allFiles.length; i++)
@@ -479,12 +496,21 @@
 					let hit = fn_filter_array[j].test(fn);
 					if (hit)
 					{
-						skipped=0;
-						if(!used) { used=1; matched_cnt++; }
 						let end_id = fn.substring(beg_id_array[j]).search(postfix_array[j])+beg_id_array[j]; // zahl ende: beginn von postfix gefunden in fn, beginnend mit beg_id, falls postfix im fn VOR <id> wäre
 						let id = fn.substring(beg_id_array[j],end_id); // <ID> gefunden
 						let name = dsn_pattern.replace("<ID>", id); // baue Name mit neuem ID zusammen
 						let descr = descr_pattern.replace("<ID>", id); // baue Description mit neuem ID zusammen
+							// invalid dataset name or description: do not use this file, list it with the reason
+						let problem = datasetNameProblem(name, descr);
+						if (problem)
+						{
+							s = s + "Invalid dataset name \"" + escapeHtml(name) + "\" (" + problem + "): " + escapeHtml(fn) + "<br>";
+							if(!invalidNames.includes(name)) invalidNames.push(name);
+							skipped=0; // do not list it a second time as non-matching
+							continue;
+						}
+						skipped=0;
+						if(!used) { used=1; matched_cnt++; }
 							// Array
 						idx = dsn_array.indexOf(name);
 						if (idx == -1)
@@ -540,6 +566,7 @@
 			"<b>Matching but conflicting files:</b> " + String(conflict_cnt) + " files<br>" +
 			"<b>Non-matching files:</b> " + String(skipped_cnt) + " files<br>" +
 			"<b>Datasets matched</b>: " + String(dsn_cnt) + "<br>" + 
+			(invalidNames.length ? "<b class=\"text-red-600\">Invalid dataset names (not uploaded, see list of skipped files):</b> <span class=\"text-red-600\">" + String(invalidNames.length) + "</span><br>" : "") +
 			"<b>Datafiles with assigned files:</b> " + String(fn_cnt_array.reduce((a, b) => a + b)) + "<br>" + 
 			"<b>Datafiles remaining empty:</b> " + String(dsn_cnt * df_array.length - fn_cnt_array.reduce((a, b) => a + b)) + "<br>";
 		document.getElementById("analysis-summary").innerHTML = str;

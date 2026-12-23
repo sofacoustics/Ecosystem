@@ -129,6 +129,26 @@ class DatabaseUpload extends Component
 		$datasetDesc = array_key_exists('datasetDesc', $this->uploadsMetadata[$index]) ? $this->uploadsMetadata[$index]['datasetDesc'] : '';
 		$datasetdefId = $this->uploadsMetadata[$index]['datasetdefId'];
 		$fileName = $this->uploadsMetadata[$index]['fileName'];
+		// validate dataset name and description (same rules as DatasetForm); the browser checks this
+		// already, but the values come from the browser and could be manipulated
+		$problem = Dataset::nameProblem($datasetName);
+		if ($problem === null && mb_strlen((string) $datasetDesc) > 255)
+			$problem = 'description longer than 255 characters';
+		if ($problem !== null)
+		{
+			$message = "Skipped $fileName: invalid dataset name \"$datasetName\" ($problem)";
+			$this->setStatus($message);
+			$this->dispatch('status-message', $message);
+			app('log')->warning('Bulk upload: invalid dataset name', [
+				'feature' => 'database-upload',
+				'database_id' => $this->database->id,
+				'dataset_name' => $datasetName,
+				'problem' => $problem,
+				'user_id' => auth()->id(),
+			]);
+			$this->uploads[$index]->delete(); // remove from livewire-tmp
+			return;
+		}
 		$this->debug(2, "Processing upload $index");
 		$originalName = $file->getClientOriginalName();
 		if("$originalName" == "")
