@@ -3,13 +3,16 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\Rightsholder;
 
 class RightsholderForm extends Component
 {
 	public $rightsholderable;
+	#[Locked]
 	public $rightsholderable_id;
+	#[Locked]
 	public $rightsholderable_type;
 	public $rightsholder;
 	public $rightsholderName;
@@ -76,6 +79,7 @@ class RightsholderForm extends Component
 
 	public function save()
 	{
+		$this->authorize('update', $this->rightsholderable); // only owners (if not locked for publication) or admins
 		$this->updatedNameIdentifier(); // in case the form was submitted directly after pasting a link
 		$this->validate();
 

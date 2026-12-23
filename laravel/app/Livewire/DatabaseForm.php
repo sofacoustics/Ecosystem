@@ -7,6 +7,7 @@ use App\Models\SubjectArea;
 use App\Models\Publisher;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 /*
  * https://neon.tech/guides/laravel-livewire-blog#implementing-the-blog-functionality
@@ -14,6 +15,7 @@ use Livewire\Component;
 class DatabaseForm extends Component
 {
 	public $database;
+	#[Locked]
 	public $isNew = false;
 	public $title;
 	public $additionaltitle;
@@ -32,7 +34,9 @@ class DatabaseForm extends Component
 	public $controlledrights;
 	public $additionalrights;
 
+	#[Locked]
 	public $additionaltitletype_base_id; 
+	#[Locked]
 	public $controlledrights_other_id;
 	
 	protected $rules = [
@@ -95,6 +99,10 @@ class DatabaseForm extends Component
 
 	public function save()
 	{
+		if($this->isNew)
+			$this->authorize('create', Database::class);
+		else
+			$this->authorize('update', $this->database);
 
 		$this->validate();
 

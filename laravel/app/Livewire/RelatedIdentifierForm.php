@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\RelatedIdentifier;
 use App\Models\Database;
@@ -10,7 +11,9 @@ use App\Models\Database;
 class RelatedIdentifierForm extends Component
 {
 	public $relatedidentifierable;
+	#[Locked]
 	public $relatedidentifierable_id;
+	#[Locked]
 	public $relatedidentifierable_type;
 	public $relatedidentifier;
 	public $name;
@@ -131,8 +134,9 @@ class RelatedIdentifierForm extends Component
 			}
 	}
 
-	public function save($method, $rules)
+	protected function save($method, $rules) // not public: must not be callable from the browser
 	{
+		$this->authorize('update', $this->relatedidentifierable); // only owners (if not locked for publication) or admins
 		$this->validate($rules);
 		$isNew = !$this->relatedidentifier;
 		if($isNew)

@@ -52,10 +52,10 @@ class DatafilePolicy
 		if(auth()->user()->hasRole('admin'))
 			$access = true;
 		else
-			$access = ($user->id == $datafile->dataset->database->user_id) && ($datafile->dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
+			$access = ($user->id == $dataset->database->user_id) && ($dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
 		return $access
 			? Response::allow()
-			: Response::deny('You may not create a datafile for this database because you do not own it or it is locked for persistent publication!');
+			: Response::deny('You cannot create a datafile for this database because you do not own it or it is locked for persistent publication!');
 	}
 
 	/**
@@ -69,7 +69,7 @@ class DatafilePolicy
 			$access = ($user->id == $datafile->dataset->database->user_id) && ($datafile->dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
 		return $access
 					? Response::allow()
-					: Response::deny('You may not update this datafile because you do not own it or it is locked for persistent publication!');
+					: Response::deny('You cannot update this datafile because you do not own it or it is locked for persistent publication!');
 	}
 
 	/**
@@ -83,7 +83,7 @@ class DatafilePolicy
 			$access = ($user->id == $datafile->dataset->database->user_id) && ($datafile->dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
 		return $access
 			? Response::allow()
-			: Response::deny('You may not delete this datafile because you do not own it or it is locked for persistent publication!');
+			: Response::deny('You cannot delete this datafile because you do not own it or it is locked for persistent publication!');
 	}
 
 	/**

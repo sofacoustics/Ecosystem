@@ -52,7 +52,7 @@ class ToolPolicy
 			$access = false;
 		return $access
 			? Response::allow()
-			: Response::deny('You can not edit this tool because you do not own it!');
+			: Response::deny('You cannot edit this tool because you do not own it!');
 	}
 
 
@@ -72,7 +72,7 @@ class ToolPolicy
 			$access = false; // do not allow if non-authorized
 		return $access
 			? Response::allow()
-			: Response::deny('You can not update this tool because you do not own it or it is locked for persistent publication!');
+			: Response::deny('You cannot update this tool because you do not own it or it is locked for persistent publication!');
 	}
 
 
@@ -87,6 +87,6 @@ class ToolPolicy
 			$access = ($user->id == $tool->user_id) && ($tool->radar_status < 2); // allow only for owners and if DOI not assigned yet
 		return $access
 			? Response::allow()
-			: Response::deny('You can not delete this tool because you do not own it or it is locked for persistent publication!');
+			: Response::deny('You cannot delete this tool because you do not own it or it is locked for persistent publication!');
 	}
 }

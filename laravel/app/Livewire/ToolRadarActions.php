@@ -35,8 +35,17 @@ class ToolRadarActions extends Component
 	public $error; // any error message to display
 
 
+	/*
+	 * Admin only: checked on mount and on every subsequent request to this component.
+	 */
+	public function hydrate()
+	{
+		abort_unless(auth()->user()?->hasRole('admin'), 403);
+	}
+
 	public function mount($tool)
 	{
+		abort_unless(auth()->user()?->hasRole('admin'), 403);
 		$this->tool = $tool;
 		$this->radar_status = $tool->radar_status;
 		if($tool->radar_id)

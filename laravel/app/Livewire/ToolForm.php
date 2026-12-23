@@ -7,10 +7,12 @@ use App\Models\SubjectArea;
 use App\Models\Publisher;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 class ToolForm extends Component
 {
 	public $tool;
+	#[Locked]
 	public $isNew = false;
 	public $title;
 	public $additionaltitle;
@@ -31,10 +33,14 @@ class ToolForm extends Component
 	public $resourcetype;
 	public $resource;
 	
+	#[Locked]
 	public $resourcetype_base_id; 
+	#[Locked]
 	public $resourcetype_other_id; 
 	
+	#[Locked]
 	public $descriptiontype_base_id; 
+	#[Locked]
 	public $controlledrights_other_id;
 	
 	protected $rules = [
@@ -105,6 +111,10 @@ class ToolForm extends Component
 
 	public function save()
 	{
+		if($this->isNew)
+			$this->authorize('create', \App\Models\Tool::class);
+		else
+			$this->authorize('update', $this->tool);
 		$this->validate();
 
 		$this->tool->title = $this->title;

@@ -3,17 +3,21 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\SubjectArea;
 
 class SubjectAreaForm extends Component
 {
 	public $subjectareaable;
+	#[Locked]
 	public $subjectareaable_id;
+	#[Locked]
 	public $subjectareaable_type;
 	public $subjectarea;
 	public $controlledSubjectAreaIndex;
 	public $additionalSubjectArea;
+	#[Locked]
 	public $base_id; 
 
 	protected $rules = [
@@ -43,6 +47,7 @@ class SubjectAreaForm extends Component
 
 	public function save()
 	{
+		$this->authorize('update', $this->subjectareaable); // only owners (if not locked for publication) or admins
 		$this->validate();
 
 		$isNew = !$this->subjectarea;

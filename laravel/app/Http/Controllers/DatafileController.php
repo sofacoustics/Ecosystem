@@ -27,7 +27,19 @@ class DatafileController extends Controller
 	 */
 	public function index()
 	{
-		$datafiles = \App\Models\Datafile::all();
+		// Guests: datafiles of visible databases only; users: plus their own databases; admins: all.
+		$user = auth()->user();
+		$datafiles = Datafile::with('dataset.database')
+			->when(!$user?->hasRole('admin'), function ($query) use ($user) {
+				$query->whereHas('dataset.database', function ($db) use ($user) {
+					$db->where(function ($w) use ($user) {
+						$w->where('visible', 1);
+						if ($user)
+							$w->orWhere('user_id', $user->id);
+					});
+				});
+			})
+			->get();
 		return view('datafiles.index', ['allDatafiles' => $datafiles]);
 }
 

@@ -21,7 +21,7 @@ class RightsholderController extends Controller
 		}
 		else
 		{
-			$rightsholderable = Tool::find($id);
+			$rightsholderable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($rightsholderable == null) return; // no entry found
 			return view('tools.rightsholders.index', ['rightsholderable' =>$rightsholderable]);
 		}
@@ -38,6 +38,7 @@ class RightsholderController extends Controller
 
 	public function destroy(Rightsholder $rightsholder)
 	{
+		$this->authorize('update', $rightsholder->rightsholderable); // only owners of the parent (if not locked for publication) or admins
 		if($rightsholder->rightsholderable_type === 'App\Models\Database')
 			\App\Models\Database::find($rightsholder->rightsholderable_id)->touch();
 		else

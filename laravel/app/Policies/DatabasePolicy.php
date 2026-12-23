@@ -22,13 +22,13 @@ class DatabasePolicy
 	public function view(?User $user, Database $database): Response
 	{
 		// Access only if public or owned by the user or admin
-		if($database->visible === 1) {
+		if((bool) $database->visible) {
 			return Response::allow();
 		}
     if ($user === null) {
         return Response::deny('You cannot view this database because it is not public and you do not own it!');
     }
-		if($user->hasRole('admin') || $user->id === $database->user_id) {
+		if($user->hasRole('admin') || (int) $user->id === (int) $database->user_id) {
 			return Response::allow();
 		}
 		return Response::deny('You cannot view this database because it is not public and you do not own it!');
@@ -82,7 +82,7 @@ class DatabasePolicy
 			$access = false; // do not allow if non-authorized
 		return $access
 				? Response::allow()
-				: Response::deny('You can not update this database because you do not own it or it is locked for persistent publication!');
+				: Response::deny('You cannot update this database because you do not own it or it is locked for persistent publication!');
 	}
 
 
@@ -97,7 +97,7 @@ class DatabasePolicy
 			$access = ($user->id == $database->user_id) && ($database->radar_status < 2); // allow only for owners and if DOI not assigned yet
 		return $access
 			? Response::allow()
-			: Response::deny('You can not delete this database because you do not own it or it is locked for persistent publication!');
+			: Response::deny('You cannot delete this database because you do not own it or it is locked for persistent publication!');
 	}
 
 
@@ -106,28 +106,16 @@ class DatabasePolicy
 	 */
 	public function download(?User $user, Database $database): Response
 	{
-		if($database->visible == 1) {
+		if((bool) $database->visible) {
 			return Response::allow();
 		}
     if ($user === null) {
         return Response::deny('You cannot download this database because it is not public and you do not own it!');
     }
-		if($user->hasRole('admin') || $user->id === $database->user_id) {
+		if($user->hasRole('admin') || (int) $user->id === (int) $database->user_id) {
 			return Response::allow();
 		}
 		return Response::deny('You cannot download this database because it is not public and you do not own it!');
-	}
-
-	/**
-	 * Protect 'comment' function
-	 */
-	public function comment(User $user, Database $database): Response
-	{
-		if($database->visible == 1) {
-			return Response::allow();
-		}
-		// return Response::deny('You may not comment on hidden databases!');
-		return Response::allow();
 	}
 
 

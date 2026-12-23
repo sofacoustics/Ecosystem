@@ -21,7 +21,7 @@ class KeywordController extends Controller
 		}
 		else
 		{
-			$keywordable = Tool::find($id);
+			$keywordable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($keywordable == null) return; // no entry found
 			return view('tools.keywords.index', ['keywordable' =>$keywordable]);
 		}
@@ -38,6 +38,7 @@ class KeywordController extends Controller
 
 	public function destroy(Keyword $keyword)
 	{
+		$this->authorize('update', $keyword->keywordable); // only owners of the parent (if not locked for publication) or admins
 		if($keyword->keywordable_type === 'App\Models\Database')
 			\App\Models\Database::find($keyword->keywordable_id)->touch();
 		else

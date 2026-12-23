@@ -41,6 +41,10 @@ class DatasetForm extends Component
 
 	public function save()
 	{
+			if($this->dataset)
+				$this->authorize('update', $this->dataset);
+			else
+				$this->authorize('create', [Dataset::class, $this->database]);
 			$isNew = !$this->dataset;
 			$regex = 'not_regex:/[<>:&\"\\\|\?\*\/]/i';  // must not contain <>:&"\|?*/
 			if($isNew)

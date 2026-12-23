@@ -61,8 +61,17 @@ class DatabaseRadarActions extends Component
 		}
 	}
 
+	/*
+	 * Admin only: checked on mount and on every subsequent request to this component.
+	 */
+	public function hydrate()
+	{
+		abort_unless(auth()->user()?->hasRole('admin'), 403);
+	}
+
 	public function mount($database)
 	{
+		abort_unless(auth()->user()?->hasRole('admin'), 403);
 		$this->database = $database;
 		$this->radar_status = $database->radar_status;
 		if($database->radar_id)

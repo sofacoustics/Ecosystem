@@ -3,13 +3,16 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\Keyword;
 
 class KeywordForm extends Component
 {
 	public $keywordable;
+	#[Locked]
 	public $keywordable_id;
+	#[Locked]
 	public $keywordable_type;
 	public $keyword;
 	public $keywordName;
@@ -57,6 +60,7 @@ class KeywordForm extends Component
 
 	public function save()
 	{
+		$this->authorize('update', $this->keywordable); // only owners (if not locked for publication) or admins
 		$this->validate();
 
 		$isNew = !$this->keyword;

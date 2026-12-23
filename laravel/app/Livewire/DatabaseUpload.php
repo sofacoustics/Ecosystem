@@ -121,6 +121,9 @@ class DatabaseUpload extends Component
 	*/
 	public function saveDatafile($index) // Save a single datafile referenced by the 'uploaded' index
 	{
+		$this->authorize('update', $this->database); // owner (not locked for publication) or admin
+		$datasetdefId = $this->uploadsMetadata[$index]['datasetdefId'] ?? null;
+		abort_unless($this->database->datasetdefs()->whereKey($datasetdefId)->exists(), 403, 'Invalid dataset definition for this database.');
 		$file = $this->uploads[$index];
 		$datasetName = $this->uploadsMetadata[$index]['datasetName'];
 		$datasetDesc = array_key_exists('datasetDesc', $this->uploadsMetadata[$index]) ? $this->uploadsMetadata[$index]['datasetDesc'] : '';

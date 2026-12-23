@@ -22,7 +22,7 @@ class CreatorController extends Controller
 		}
 		else
 		{
-			$creatorable = Tool::find($id);
+			$creatorable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($creatorable == null) return; // no entry found
 			return view('tools.creators.index', ['creatorable' =>$creatorable]);
 		}
@@ -39,6 +39,7 @@ class CreatorController extends Controller
 	
 	public function destroy(Creator $creator)
 	{
+		$this->authorize('update', $creator->creatorable); // only owners of the parent (if not locked for publication) or admins
 		if($creator->creatorable_type === 'App\Models\Database')
 			\App\Models\Database::find($creator->creatorable_id)->touch();
 		else

@@ -3,13 +3,16 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\Publisher;
 
 class PublisherForm extends Component
 {
 	public $publisherable;
+	#[Locked]
 	public $publisherable_id;
+	#[Locked]
 	public $publisherable_type;
 	public $publisher;
 	public $publisherName;
@@ -75,6 +78,7 @@ class PublisherForm extends Component
 	
 	public function copyFromCreators()
 	{
+		$this->authorize('update', $this->publisherable); // currently unused, but callable from the browser
 		$this->publisher = new Publisher();
 			// This is just a dummy entry
 		$this->publisher->publisherable_id = $this->publisherable_id;
@@ -109,6 +113,7 @@ class PublisherForm extends Component
 
 	public function save()
 	{
+		$this->authorize('update', $this->publisherable); // only owners (if not locked for publication) or admins
 		$this->updatedNameIdentifier(); // in case the form was submitted directly after pasting a link
 		$this->validate();
 

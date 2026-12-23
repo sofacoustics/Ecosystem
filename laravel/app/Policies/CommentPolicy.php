@@ -2,48 +2,48 @@
 
 namespace App\Policies;
 
-use App\Models\Tool;
+use App\Models\Comment;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 class CommentPolicy
 {
-	public function viewAny(?User $user) : Response 
+	public function viewAny(?User $user) : Response
 	{
 		return Response::allow();
 	}
 
-	public function view(?User $user, Comment $comment) : Response 
+	public function view(?User $user, Comment $comment) : Response
 	{
-		dd('view');
 		return Response::allow();
-	}
-
-
-	public function create(User $user, $comment): Response
-	{
-		if($comment->database->visible === 1) {
-			return Response::allow();
-		}
-		return Response::deny('You cannot create comments on a hidden database, no matter who you are!');
 	}
 
 	/**
-	 * Determine whether the user can update the model.
+	 * Any logged-in user may comment. Comments are created via the Livewire CommentForm, which is
+	 * only reachable on pages the user can view (hidden databases: owner and admins only).
 	 */
-	public function update(User $user, $comment): Response
+	public function create(User $user): Response
 	{
-		if(isset($user->id))
-		{
-			if(auth()->user()->hasRole('admin'))
-				$access = true;
-			else
-				$access = ($user->id == $comment->user_id); // allow only for owners
-		}
-		else
-			$access = false; // do not allow if non-authorized
-		return $access
-			? Response::allow()
-			: Response::deny('You can not edit this comment because you do not own it!');
+		return Response::allow();
+	}
+
+	/**
+	 * Determine whether the user can update the model. Admin role overwrites.
+	 */
+	public function update(User $user, Comment $comment): Response
+	{
+		if($user->hasRole('admin') || $user->id == $comment->user_id) // allow only for authors and admins
+			return Response::allow();
+		return Response::deny('You cannot edit this comment because you do not own it!');
+	}
+
+	/**
+	 * Determine whether the user can delete the model. Admin role overwrites.
+	 */
+	public function delete(User $user, Comment $comment): Response
+	{
+		if($user->hasRole('admin') || $user->id == $comment->user_id) // allow only for authors and admins
+			return Response::allow();
+		return Response::deny('You cannot delete this comment because you do not own it!');
 	}
 }

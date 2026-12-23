@@ -28,7 +28,7 @@ class CommentController extends Controller
 		}
 		else
 		{
-			$commentable = Tool::find($id);
+			$commentable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($commentable == null) return; // no entry found
 			return view('tools.comments.index', ['commentable' =>$commentable]);
 		}

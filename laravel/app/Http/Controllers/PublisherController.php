@@ -21,7 +21,7 @@ class PublisherController extends Controller
 		}
 		else
 		{
-			$publisherable = Tool::find($id);
+			$publisherable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($publisherable == null) return; // no entry found
 			return view('tools.publishers.index', ['publisherable' =>$publisherable]);
 		}
@@ -38,6 +38,7 @@ class PublisherController extends Controller
 	
 	public function destroy(Publisher $publisher)
 	{
+		$this->authorize('update', $publisher->publisherable); // only owners of the parent (if not locked for publication) or admins
 		if($publisher->publisherable_type === 'App\Models\Database')
 			\App\Models\Database::find($publisher->publisherable_id)->touch();
 		else

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use Illuminate\Validation\Rule;
 
 
@@ -16,6 +17,7 @@ class DatasetdefForm extends Component
 	public $datasetdef;
 	public $name;
 	public $description;
+	#[Locked]
 	public $database_id;
 	public $datafiletype_id;
 	public $widget_id;
@@ -71,6 +73,10 @@ class DatasetdefForm extends Component
 	
 	public function save()
 	{
+		if($this->datasetdef)
+			$this->authorize('update', [$this->datasetdef, $this->database]);
+		else
+			$this->authorize('update', $this->database); // adding a definition = modifying the database
 		$regex = 'not_regex:/[<>:&\"\\\|\?\*\/]/i';  // must not contain <>:&"\|?*/
 		$isNew = !$this->datasetdef;
 

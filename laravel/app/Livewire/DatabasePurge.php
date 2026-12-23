@@ -38,6 +38,7 @@ class DatabasePurge extends Component
 
 	public function purgeDatabase()
 	{
+		$this->authorize('update', $this->database); // owner (not locked for publication) or admin
 		$title = $this->database->title;
 		// remove all datasets
 		foreach($this->datasets as $dataset)

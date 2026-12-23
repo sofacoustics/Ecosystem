@@ -21,7 +21,7 @@ class RelatedIdentifierController extends Controller
 		}
 		else
 		{
-			$relatedidentifierable = Tool::find($id);
+			$relatedidentifierable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($relatedidentifierable == null) return; // no entry found
 			return view('tools.relatedidentifiers.index', ['relatedidentifierable' =>$relatedidentifierable]);
 		}
@@ -38,6 +38,7 @@ class RelatedIdentifierController extends Controller
 
 	public function destroy(RelatedIdentifier $relatedidentifier)
 	{
+		$this->authorize('update', $relatedidentifier->relatedidentifierable); // only owners of the parent (if not locked for publication) or admins
 		if($relatedidentifier->relatedidentifierable_type === 'App\Models\Database')
 			\App\Models\Database::find($relatedidentifier->relatedidentifierable_id)->touch();
 		else

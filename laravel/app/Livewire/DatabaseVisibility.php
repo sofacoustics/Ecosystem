@@ -54,6 +54,7 @@ class DatabaseVisibility extends Component
 
 	public function expose()
 	{
+		$this->authorize('own', $this->database);
 		app('log')->info('Exposing database', [
 			'feature' => 'database-visibility',
 			'database_id' => $this->database->id,
@@ -67,6 +68,7 @@ class DatabaseVisibility extends Component
 
 	public function hide()
 	{
+		$this->authorize('own', $this->database);
 		app('log')->info('Hiding database', [
 			'feature' => 'database-visibility',
 			'database_id' => $this->database->id,
@@ -80,6 +82,7 @@ class DatabaseVisibility extends Component
 
 	public function assignDOI()
 	{
+		$this->authorize('own', $this->database);
 		$start = microtime(true);
 		$this->dispatch('status-message', 'Starting DOI assignment');
 		$this->error = "";
@@ -182,6 +185,7 @@ class DatabaseVisibility extends Component
 
 	public function submitToPublish()
 	{
+		$this->authorize('own', $this->database);
 		//$this->dispatch('status-message', 'Updating metadata');
 		$this->error = "";
 		$this->warning = "";

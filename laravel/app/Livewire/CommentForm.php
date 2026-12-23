@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Mail\NewComment;
 use App\Models\Comment;
@@ -13,8 +14,11 @@ class CommentForm extends Component
 {
 	public $comment;
 	public $commentable;
+	#[Locked]
 	public $commentable_id;
+	#[Locked]
 	public $commentable_type;
+	#[Locked]
 	public $user_id;
 	public $text;
 
@@ -47,6 +51,11 @@ class CommentForm extends Component
 
 	public function save()
 	{
+		abort_unless(auth()->check(), 403);
+		if($this->comment)
+			$this->authorize('update', $this->comment); // only the author or admins may edit
+		else
+			$this->user_id = auth()->id(); // new comments always belong to the current user
 		$this->validate();
 
 		$isNew = !$this->comment;

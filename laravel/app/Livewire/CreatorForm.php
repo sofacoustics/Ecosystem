@@ -3,13 +3,16 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 
 use App\Models\Creator;
 
 class CreatorForm extends Component
 {
 	public $creatorable;
+	#[Locked]
 	public $creatorable_id;
+	#[Locked]
 	public $creatorable_type;
 	public $creator;
 	public $creatorName;
@@ -106,6 +109,7 @@ class CreatorForm extends Component
 
 	public function save()
 	{
+		$this->authorize('update', $this->creatorable); // only owners (if not locked for publication) or admins
 		//$this->validate();
 		$this->updatedNameIdentifier(); // in case the form was submitted directly after pasting a link
 		$this->updatedAffiliationIdentifier();

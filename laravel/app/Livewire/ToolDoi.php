@@ -45,6 +45,7 @@ class ToolDoi extends Component
 
 	public function assignDOI()
 	{	
+		$this->authorize('own', $this->tool);
 		$start = microtime(true);
 		$this->dispatch('status-message', 'Starting DOI assignment');
 		$this->error = "";
@@ -132,6 +133,7 @@ class ToolDoi extends Component
 
 	public function submitToPublish()
 	{
+		$this->authorize('own', $this->tool);
 		$this->error = "";
 		$this->warning = "";
 

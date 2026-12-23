@@ -104,17 +104,22 @@ Route::prefix('databases/{database}')->group(function () {
 		Route::get('/publishers', [PublisherController::class, 'index'])->name('databases.publishers');
 		Route::get('/purge', [DatabaseController::class, 'purge'])->name('databases.purge');
 		Route::get('/visibility', [DatabaseController::class, 'visibility'])->name('databases.visibility');
-		Route::get('/duplicate', [DatabaseController::class, 'duplicate'])->name('databases.duplicate');
 	});
+
+	// duplicate: anyone who may create databases, from any database they can view (the copy belongs to them)
+	Route::get('/duplicate', [DatabaseController::class, 'duplicate'])->name('databases.duplicate')
+		->middleware(['auth', 'can:create,App\Models\Database', 'can:view,database']);
 
 	// auth routes (logged in users)
 	Route::middleware(['auth'])->group(function () {
 		Route::get('/comments', [CommentController::class, 'index'])->name('databases.comments');
 	});
 
+	// public routes, also for guests ('download' policy protects hidden databases)
+	Route::get('/download', [DatabaseController::class, 'download'])->name('databases.download')->middleware('can:download,database');
+
 	// public routes, also for guests ('view' policy protects hidden databases)
 	Route::middleware(['can:view,database'])->group(function () {
-		Route::get('/download', [DatabaseController::class, 'download'])->name('databases.download');
 		Route::get('/datasetdefs', [DatabaseController::class, 'datasetdefs'])->name('databases.datasetdefs');
 		Route::get('/showdatasets', [DatabaseController::class, 'showdatasets'])->name('databases.showdatasets');
 	});
@@ -156,7 +161,7 @@ Route::post('/datafiles/{datafile}/rerunservice', [DatafileController::class, 'r
 ////////////////////////////////////////////////////////////////////////////////
 // DATASETDEFS
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('datasetdefs', DatasetdefController::class);
+Route::resource('datasetdefs', DatasetdefController::class)->only(['edit', 'destroy']); // datasetdefs are listed/created via databases.datasetdefs
 Route::get('datasetdefs/{datasetdef}/duplicate', [DatasetdefController::class, 'duplicate'])->name('datasetdefs.duplicate');
 Route::post('datasetdefs/{datasetdef}/rerunservice', [DatasetdefController::class, 'rerunService'])->name('datasetdefs.rerunservice')->middleware('auth', 'role:admin');
 ////////////////////////////////////////////////////////////////////////////////
@@ -195,17 +200,33 @@ Route::resource('widgets', WidgetController::class);
 /// TOOLS
 ////////////////////////////////////////////////////////////////////////////////
 Route::resource('tools', ToolController::class);
-Route::get('/tools/{tool}/comments', [CommentController::class, 'index'])->name('tools.comments');
-Route::get('/tools/{tool}/upload', [ToolController::class, 'upload'])->name('tools.upload');
-Route::get('/tools/{tool}/doi', [ToolController::class, 'doi'])->name('tools.doi');
-Route::get('/tools/{tool}/creators', [CreatorController::class, 'index'])->name('tools.creators');
-Route::get('/tools/{tool}/publishers', [PublisherController::class, 'index'])->name('tools.publishers');
-Route::get('/tools/{tool}/subjectareas', [SubjectAreaController::class, 'index'])->name('tools.subjectareas');
-Route::get('/tools/{tool}/rightsholders', [RightsholderController::class, 'index'])->name('tools.rightsholders');
-Route::get('/tools/{tool}/keywords', [KeywordController::class, 'index'])->name('tools.keywords');
-Route::get('/tools/{tool}/relatedidentifiers', [RelatedIdentifierController::class, 'index'])->name('tools.relatedidentifiers');
-Route::get('/tools/{tool}/datathek', [ToolController::class, 'datathek'])->name('tools.datathek')->middleware('admin'); // display Datathek status and actions for admin testing
-Route::get('/tools/{tool}/duplicate', [ToolController::class, 'duplicate'])->name('tools.duplicate');
+Route::prefix('tools/{tool}')->group(function () {
+	// admin routes
+	Route::middleware(['auth', 'admin'])->group(function () {
+		Route::get('/datathek', [ToolController::class, 'datathek'])->name('tools.datathek'); // display Datathek status and actions for admin testing
+	});
+
+	// owner routes ('own' policy), same as for databases
+	Route::middleware(['auth', 'can:own,tool'])->group(function () {
+		Route::get('/upload', [ToolController::class, 'upload'])->name('tools.upload');
+		Route::get('/doi', [ToolController::class, 'doi'])->name('tools.doi');
+		Route::get('/creators', [CreatorController::class, 'index'])->name('tools.creators');
+		Route::get('/publishers', [PublisherController::class, 'index'])->name('tools.publishers');
+		Route::get('/subjectareas', [SubjectAreaController::class, 'index'])->name('tools.subjectareas');
+		Route::get('/rightsholders', [RightsholderController::class, 'index'])->name('tools.rightsholders');
+		Route::get('/keywords', [KeywordController::class, 'index'])->name('tools.keywords');
+		Route::get('/relatedidentifiers', [RelatedIdentifierController::class, 'index'])->name('tools.relatedidentifiers');
+	});
+
+	// duplicate: anyone who may create tools (the copy belongs to them)
+	Route::get('/duplicate', [ToolController::class, 'duplicate'])->name('tools.duplicate')
+		->middleware(['auth', 'can:create,App\Models\Tool']);
+
+	// auth routes (logged in users)
+	Route::middleware(['auth'])->group(function () {
+		Route::get('/comments', [CommentController::class, 'index'])->name('tools.comments');
+	});
+});
 ////////////////////////////////////////////////////////////////////////////////
 /// SERVICEs
 ////////////////////////////////////////////////////////////////////////////////

@@ -12,7 +12,7 @@ class DatasetdefPolicy
 	/**
 	 * Determine whether the user can view any models.
 	 */
-	public function viewAny(User $user): bool
+	public function viewAny(?User $user): bool
 	{
 		return true;
 	}
@@ -20,9 +20,13 @@ class DatasetdefPolicy
 	/**
 	 * Determine whether the user can view the model.
 	 */
-	public function view(User $user, Datasetdef $datasetdef): bool
+	public function view(?User $user, Datasetdef $datasetdef): bool
 	{
-		return true;
+		// same rule as for datasets: visible database, or owner, or admin
+		$database = $datasetdef->database;
+		if ($database?->visible)
+			return true;
+		return $user !== null && ($user->hasRole('admin') || (int) $user->id === (int) $database?->user_id);
 	}
 
 	/**

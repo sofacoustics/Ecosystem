@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Database;
 use App\Models\Datafile;
+use App\Models\Tool;
 use App\Models\User;
 use App\Observers\DatafileObserver;
 
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
 		// method does not type-hint it (e.g. CreatorController::index($id)). Otherwise route
 		// middleware such as 'can:own,database' receives a plain id and always denies access.
 		Route::model('database', Database::class);
+		Route::model('tool', Tool::class); // same for {tool} (e.g. 'can:own,tool' on the tool metadata routes)
 
 		// Increase rate limit to avoid "429 Too Many Requests" error
 		//jw:note https://onlinecode.org/fixing-429-too-many-requests-in-laravel-11/

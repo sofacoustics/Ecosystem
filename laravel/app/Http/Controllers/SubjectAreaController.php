@@ -21,7 +21,7 @@ class SubjectAreaController extends Controller
 		}
 		else
 		{
-			$subjectareaable = Tool::find($id);
+			$subjectareaable = $id instanceof Tool ? $id : Tool::find($id); // {tool} is bound to a model (AppServiceProvider)
 			if($subjectareaable == null) return; // no entry found
 			return view('tools.subjectareas.index', ['subjectareaable' =>$subjectareaable]);
 		}
@@ -38,6 +38,7 @@ class SubjectAreaController extends Controller
 
 	public function destroy(SubjectArea $subjectarea)
 	{
+		$this->authorize('update', $subjectarea->subjectareaable); // only owners of the parent (if not locked for publication) or admins
 		$subjectarea->delete();
 		return redirect()->back();
 	}
