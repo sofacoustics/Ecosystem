@@ -38,6 +38,7 @@ class DatasetdefController extends Controller
 	 */
 	public function edit(Datasetdef $datasetdef)
 	{
+		$this->authorize('update', [$datasetdef, $datasetdef->database]);
 		Cache::forget('database' . $datasetdef->database_id);
 		return view('datasetdefs.edit', [ 'datasetdef' => $datasetdef]);
 	}
@@ -47,6 +48,7 @@ class DatasetdefController extends Controller
 	 */
 	public function destroy(Datasetdef $datasetdef)
 	{
+		$this->authorize('delete', [$datasetdef, $datasetdef->database]); // also denied if datafiles use this definition
 		Cache::forget('database' . $datasetdef->database_id);
 		$datasetdef->delete();
 		return redirect()->back();
@@ -58,6 +60,7 @@ class DatasetdefController extends Controller
 	 */
 	public function duplicate(Datasetdef $datasetdef)
 	{
+		$this->authorize('update', [$datasetdef, $datasetdef->database]);
 		$new = new Datasetdef();
 		$datasetdefs = $datasetdef->database->datasetdefs;
 		$idx=1;

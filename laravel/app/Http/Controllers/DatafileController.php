@@ -76,6 +76,7 @@ class DatafileController extends Controller
 	 */
 	public function destroy(Datafile $datafile)
 	{
+		$this->authorize('delete', $datafile); // owner (if not locked for publication) or admin
 		$datafile->dataset->touch();
 		$datafile->dataset->database->touch();
 		$datafile->delete();

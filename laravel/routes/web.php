@@ -144,14 +144,14 @@ Route::middleware(['auth'])->group(function () {
 ////////////////////////////////////////////////////////////////////////////////
 Route::resource('datasets', DatasetController::class);
 Route::resource('databases.datasets', DatasetController::class); // /databases/{{database}}/datasets (https://davecalnan.blog/laravel-routing-gotchas)
-Route::post('/datasets/{dataset}/uploadtoradar', [DatasetController::class, 'uploadtoradar'])->name('datasets.uploadtoradar');
-Route::delete('/datasets/{dataset}/deletefromradar', [DatasetController::class, 'deletefromradar'])->name('datasets.deletefromradar');
+Route::post('/datasets/{dataset}/uploadtoradar', [DatasetController::class, 'uploadtoradar'])->name('datasets.uploadtoradar')->middleware('auth', 'admin');
+Route::delete('/datasets/{dataset}/deletefromradar', [DatasetController::class, 'deletefromradar'])->name('datasets.deletefromradar')->middleware('auth', 'admin');
 ////////////////////////////////////////////////////////////////////////////////
 // DATAFILES
 ////////////////////////////////////////////////////////////////////////////////
 Route::resource('datafiles', DatafileController::class);
-Route::post('/datafiles/{datafile}/uploadtoradar', [DatafileController::class, 'uploadtoradar'])->name('datafiles.uploadtoradar');
-Route::delete('/datafiles/{datafile}/deletefromradar', [DatafileController::class, 'deletefromradar'])->name('datafiles.deletefromradar');
+Route::post('/datafiles/{datafile}/uploadtoradar', [DatafileController::class, 'uploadtoradar'])->name('datafiles.uploadtoradar')->middleware('auth', 'admin');
+Route::delete('/datafiles/{datafile}/deletefromradar', [DatafileController::class, 'deletefromradar'])->name('datafiles.deletefromradar')->middleware('auth', 'admin');
 Route::post('/datafiles/{datafile}/rerunservice', [DatafileController::class, 'rerunService'])->name('datafiles.rerunservice')->middleware('auth', 'role:admin');
 ////////////////////////////////////////////////////////////////////////////////
 // DATASETDEFS
