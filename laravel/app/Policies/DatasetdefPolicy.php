@@ -47,7 +47,7 @@ class DatasetdefPolicy
 	public function update(User $user, Datasetdef $datasetdef, Database $database): bool
 	{
 			// Admin can edit always
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			return true; 
 			// User can only edit datasets from their database and if persistent publication not requested yet
 		if($user->id == $datasetdef->database->user_id && $database->radar_status < 2)
@@ -69,7 +69,7 @@ class DatasetdefPolicy
 		if($nDatafiles > 0)
 			return false;
 			// Admin can delete, if no datasets yet
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			return true; 
 			// User can only delete datasets from their database and if persistent publication not requested yet
 		if($user->id == $datasetdef->database->user_id && $database->radar_status < 2)
@@ -90,7 +90,7 @@ class DatasetdefPolicy
 		if($nDatasets > 0)
 			return false;
 			// Admin can delete, if no datasets yet
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			return true; 
 			// User can only delete datasets from their database and if persistent publication not requested yet
 		if($user->id == $datasetdef->database->user_id && $database->radar_status < 2)

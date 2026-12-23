@@ -83,7 +83,7 @@ Route::view('/terms-of-use', 'pages.terms-of-use')->name('terms-of-use');
 //jw:note 'implicit binding' https://laravel.com/docs/11.x/routing#implicit-binding
 
 // All CRUD routes are protected in the controller __construct() function by the $this->authorizeResource(Database::class, 'database'); function
-Route::resource('databases', DatabaseController::class);
+Route::resource('databases', DatabaseController::class)->except(['store', 'update']); // saving is done by the Livewire DatabaseForm; the old store/update accepted arbitrary fields
 
 // Grouping all non CRUD routes so we don't need to specify /database/{database} for every route
 Route::prefix('databases/{database}')->group(function () {
@@ -147,14 +147,14 @@ Route::middleware(['auth'])->group(function () {
 ////////////////////////////////////////////////////////////////////////////////
 // DATASET
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('datasets', DatasetController::class);
-Route::resource('databases.datasets', DatasetController::class); // /databases/{{database}}/datasets (https://davecalnan.blog/laravel-routing-gotchas)
+Route::resource('datasets', DatasetController::class)->only(['index', 'show', 'edit', 'destroy']); // saving: Livewire DatasetForm
+Route::resource('databases.datasets', DatasetController::class)->only(['create']); // /databases/{{database}}/datasets (https://davecalnan.blog/laravel-routing-gotchas)
 Route::post('/datasets/{dataset}/uploadtoradar', [DatasetController::class, 'uploadtoradar'])->name('datasets.uploadtoradar')->middleware('auth', 'admin');
 Route::delete('/datasets/{dataset}/deletefromradar', [DatasetController::class, 'deletefromradar'])->name('datasets.deletefromradar')->middleware('auth', 'admin');
 ////////////////////////////////////////////////////////////////////////////////
 // DATAFILES
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('datafiles', DatafileController::class);
+Route::resource('datafiles', DatafileController::class)->only(['index', 'show', 'destroy']);
 Route::post('/datafiles/{datafile}/uploadtoradar', [DatafileController::class, 'uploadtoradar'])->name('datafiles.uploadtoradar')->middleware('auth', 'admin');
 Route::delete('/datafiles/{datafile}/deletefromradar', [DatafileController::class, 'deletefromradar'])->name('datafiles.deletefromradar')->middleware('auth', 'admin');
 Route::post('/datafiles/{datafile}/rerunservice', [DatafileController::class, 'rerunService'])->name('datafiles.rerunservice')->middleware('auth', 'role:admin');
@@ -167,39 +167,39 @@ Route::post('datasetdefs/{datasetdef}/rerunservice', [DatasetdefController::clas
 ////////////////////////////////////////////////////////////////////////////////
 // CREATORS
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('creators', CreatorController::class);
+Route::resource('creators', CreatorController::class)->only(['edit', 'destroy']); // list: databases.creators / tools.creators; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // Publishers
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('publishers', PublisherController::class);
+Route::resource('publishers', PublisherController::class)->only(['edit', 'destroy']); // list: databases.publishers / tools.publishers; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // SubjectAreas
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('subjectareas', SubjectAreaController::class);
+Route::resource('subjectareas', SubjectAreaController::class)->only(['edit', 'destroy']); // list: databases.subjectareas / tools.subjectareas; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // Rightsholders
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('rightsholders', RightsholderController::class);
+Route::resource('rightsholders', RightsholderController::class)->only(['edit', 'destroy']); // list: databases.rightsholders / tools.rightsholders; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // Keywords
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('keywords', KeywordController::class);
+Route::resource('keywords', KeywordController::class)->only(['edit', 'destroy']); // list: databases.keywords / tools.keywords; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // RelatedIdentifiers
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('relatedidentifiers', RelatedIdentifierController::class);
+Route::resource('relatedidentifiers', RelatedIdentifierController::class)->only(['edit', 'destroy']); // list: databases.relatedidentifiers / tools.relatedidentifiers; saving: Livewire form
 ////////////////////////////////////////////////////////////////////////////////
 // Comments
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('comments', CommentController::class)->only('index','create','edit','update','destroy');
+Route::resource('comments', CommentController::class)->only(['edit', 'destroy']); // creating/saving: Livewire CommentForm
 ////////////////////////////////////////////////////////////////////////////////
 /// WIDGETs
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('widgets', WidgetController::class);
+Route::resource('widgets', WidgetController::class)->only(['index', 'show']);
 ////////////////////////////////////////////////////////////////////////////////
 /// TOOLS
 ////////////////////////////////////////////////////////////////////////////////
-Route::resource('tools', ToolController::class);
+Route::resource('tools', ToolController::class)->only(['index', 'show', 'create', 'edit', 'destroy']); // saving: Livewire ToolForm
 Route::prefix('tools/{tool}')->group(function () {
 	// admin routes
 	Route::middleware(['auth', 'admin'])->group(function () {
@@ -237,7 +237,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
 	Route::delete('/admin/services/jobs', [ServiceLogController::class, 'removealljobs'])->name('servicelog.removealljobs'); // Service jobs only
 	Route::delete('/admin/services/logs/{id}', [ServiceLogController::class, 'removelog'])->name('servicelog.removelog'); // single log entry
 });
-Route::resource('services', ServiceController::class);
+Route::resource('services', ServiceController::class)->only(['index', 'show']);
 ////////////////////////////////////////////////////////////////////////////////
 /// PROFILE
 ////////////////////////////////////////////////////////////////////////////////

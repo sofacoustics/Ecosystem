@@ -50,7 +50,7 @@ class DatasetPolicy
 	 */
 	public function create(User $user, Database $database): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $database->user_id && $database->radar_status < 2);
@@ -64,7 +64,7 @@ class DatasetPolicy
 	 */
 	public function update(User $user, Dataset $dataset): bool
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			return true;
 		if($user->id === $dataset->database->user_id && $dataset->database->radar_status < 2)
 			return true;
@@ -76,7 +76,7 @@ class DatasetPolicy
 	 */
 	public function delete(User $user, Dataset $dataset): bool
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			return true;
 		if($user->id === $dataset->database->user_id && $dataset->database->radar_status < 2)
 			return true;

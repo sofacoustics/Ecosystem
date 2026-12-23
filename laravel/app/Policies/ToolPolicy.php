@@ -43,7 +43,7 @@ class ToolPolicy
 	{
 		if(isset($user->id))
 		{
-			if(auth()->user()->hasRole('admin'))
+			if($user->hasRole('admin'))
 				$access = true;
 			else
 				$access = ($user->id == $tool->user_id); // allow only for owners 
@@ -63,7 +63,7 @@ class ToolPolicy
 	{
 		if(isset($user->id))
 		{
-			if(auth()->user()->hasRole('admin'))
+			if($user->hasRole('admin'))
 				$access = true;
 			else
 				$access = ($user->id == $tool->user_id) && ($tool->radar_status < 2); // allow only for owners and if not submitted for persistent publication yet
@@ -81,7 +81,7 @@ class ToolPolicy
 	 */
 	public function delete(User $user, Tool $tool): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $tool->user_id) && ($tool->radar_status < 2); // allow only for owners and if DOI not assigned yet

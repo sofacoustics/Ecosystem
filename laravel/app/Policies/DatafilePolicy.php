@@ -34,7 +34,7 @@ class DatafilePolicy
 		else if($user !== null)
 		{
 			// only the owner and admins can see it if it is not set to 'visible'
-			if(auth()->user()->hasRole('admin'))
+			if($user->hasRole('admin'))
 				$access = true;
 			else
 				$access = ($user->id == $datafile->dataset->database->user_id); // allow owner to see hidden datafiles
@@ -49,7 +49,7 @@ class DatafilePolicy
 	 */
 	public function create(User $user, Dataset $dataset): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $dataset->database->user_id) && ($dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
@@ -63,7 +63,7 @@ class DatafilePolicy
 	 */
 	public function update(User $user, Datafile $datafile): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $datafile->dataset->database->user_id) && ($datafile->dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet
@@ -77,7 +77,7 @@ class DatafilePolicy
 	 */
 	public function delete(User $user, Datafile $datafile): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $datafile->dataset->database->user_id) && ($datafile->dataset->database->radar_status < 2); // allow only for owners and if DOI not assigned yet

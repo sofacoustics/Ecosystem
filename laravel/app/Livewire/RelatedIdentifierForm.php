@@ -138,6 +138,25 @@ class RelatedIdentifierForm extends Component
 	{
 		$this->authorize('update', $this->relatedidentifierable); // only owners (if not locked for publication) or admins
 		$this->validate($rules);
+			// the target is selected in the browser and could be manipulated: it must exist, databases must be public
+		if($method === 'database')
+		{
+			$database = \App\Models\Database::find($this->databaserelatedable);
+			if($database === null || !$database->visible)
+			{
+				$this->addError('databaserelatedable', 'Select a public database.');
+				return;
+			}
+		}
+		if($method === 'tool')
+		{
+			$tool = \App\Models\Tool::find($this->toolrelatedable);
+			if($tool === null)
+			{
+				$this->addError('toolrelatedable', 'Select an existing tool.');
+				return;
+			}
+		}
 		$isNew = !$this->relatedidentifier;
 		if($isNew)
 		{
@@ -148,13 +167,11 @@ class RelatedIdentifierForm extends Component
 		switch($method)
 		{
 			case 'database':
-				$database = \App\Models\Database::find($this->databaserelatedable);
 				$this->relatedidentifier->name = "ECOSYSTEM_DATABASE_".$database->id; // prefix and id
 				$this->relatedidentifier->relatedidentifiertype = \App\Models\Metadataschema::where('name', 'relatedIdentifierType')->where('value', 'URL')->first()->id;
 				$this->relatedidentifier->relationtype  = $this->databaserelation;
 				break;
 			case 'tool':
-				$tool = \App\Models\Tool::find($this->toolrelatedable);
 				$this->relatedidentifier->name = "ECOSYSTEM_TOOL_".$tool->id; // prefix and id
 				$this->relatedidentifier->relatedidentifiertype = \App\Models\Metadataschema::where('name', 'relatedIdentifierType')->where('value', 'URL')->first()->id;
 				$this->relatedidentifier->relationtype  = $this->toolrelation;

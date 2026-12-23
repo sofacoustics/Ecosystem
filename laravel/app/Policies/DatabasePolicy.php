@@ -53,7 +53,7 @@ class DatabasePolicy
 	{ 
 		if(isset($user->id))
 		{
-			if(auth()->user()->hasRole('admin'))
+			if($user->hasRole('admin'))
 				$access = true;
 			else
 				$access = ($user->id == $database->user_id); // allow only for owners and if not submitted for persistent publication yet
@@ -73,7 +73,7 @@ class DatabasePolicy
 	{
 		if(isset($user->id))
 		{
-			if(auth()->user()->hasRole('admin'))
+			if($user->hasRole('admin'))
 				$access = true;
 			else
 				$access = ($user->id == $database->user_id) && ($database->radar_status < 2); // allow only for owners and if not submitted for persistent publication yet
@@ -91,7 +91,7 @@ class DatabasePolicy
 	 */
 	public function delete(User $user, Database $database): Response
 	{
-		if(auth()->user()->hasRole('admin'))
+		if($user->hasRole('admin'))
 			$access = true;
 		else
 			$access = ($user->id == $database->user_id) && ($database->radar_status < 2); // allow only for owners and if DOI not assigned yet
