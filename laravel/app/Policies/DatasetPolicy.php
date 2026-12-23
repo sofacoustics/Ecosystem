@@ -20,16 +20,26 @@ class DatasetPolicy
 	/**
 	 * Determine whether the user can view the dataset. Admin role overwrites. 
 	 */
-	public function view(User $user, Dataset $dataset): Response
+	public function view(?User $user, Dataset $dataset): Response
 	{
-		if(auth()->user()->hasRole('admin'))
-			$access = true;
-		else
-			$access = (($user->id === $dataset->database->user_id) || $dataset->database->visible);
-		return $access
-			? Response::allow()
-			: Response::deny('You can not view this dataset because it is not public and you do not own it! (' . 
-					$user->id . " " . $dataset->database->user_id . " " . $dataset->database->visible .")");
+		$database = $dataset->database;
+		$isVisible = (bool) ($database?->visible ?? false);
+
+		if ($user !== null) {
+			if ($user->hasRole('admin')) {
+				return Response::allow();
+			}
+
+			if ($database !== null && (int) $user->id === (int) $database->user_id) {
+				return Response::allow();
+			}
+		}
+
+		if ($isVisible) {
+			return Response::allow();
+		}
+
+		return Response::deny('You cannot view this dataset because it is not public and you do not own it!');
 	}
 
 	/**
