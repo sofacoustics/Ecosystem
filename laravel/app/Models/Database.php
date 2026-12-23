@@ -152,6 +152,7 @@ class Database extends Model
 			return \App\Models\Metadataschema::value($resourcetype);
 	}
 
+	// Currently unused. Does not work while the API (routes/api.php) is deactivated.
 	public function getRadarJson() : String
 	{
 		$response = Http::get(config('app.url')."/api/databases/".$this->id."?format=radar");

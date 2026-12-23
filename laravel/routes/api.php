@@ -18,6 +18,14 @@ use App\Models\Database;
 |
 */
 
+/*
+ * API DEACTIVATED: it is unused, and the routes below returned all databases, including hidden ones,
+ * with all fields to anyone. Before reactivating: filter by visibility/'view' policy and limit
+ * the exposed fields (DatabaseResource uses parent::toArray()). Note: Database::getRadarJson() uses
+ * /api/databases/{id}?format=radar and does not work while the API is deactivated.
+ */
+
+/*
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
@@ -25,6 +33,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::get('/databases', function () {
     return new DatabaseCollection(Database::all());
 });
+*/
 /*
 Route::get('/databases/{id}', function (string $id) {
     return new DatabaseResource(Database::findOrFail($id));
@@ -41,5 +50,5 @@ Route::get('/databases/{id}', function ($id) {
 });
 */
 // Use Api controller so we can eager load databases
-Route::get('/databases/{database}', [ App\Http\Controllers\Api\DatabaseController::class, 'show']); // this is unused currently and it is not extended to Tools!
+//Route::get('/databases/{database}', [ App\Http\Controllers\Api\DatabaseController::class, 'show']); // this is unused currently and it is not extended to Tools!
 
