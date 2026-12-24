@@ -218,7 +218,12 @@ class DatabaseVisibility extends Component
 			$this->warning = "Your dataset contains datasets with missing datafiles. $message";
 		}
 		$radar = new DatabaseRadarDatasetBridge($this->database);
-		$radar->verifyOrRemove(); // check if RADAR dataset exists or clearn up
+		if(!$radar->verifyExists()) // RADAR dataset deleted in RADAR? Then warn, do not reset automatically
+		{
+			$this->error = 'The DOI of this database could not be found at DOI publishing systems, thus, this database cannot be published. '
+				. 'Please contact the administrators of the SONICOM Ecosystem (the DOI needs to be reset).';
+			return;
+		}
 		if($radar->update())
 		{
 			$this->dispatch('radar-status-changed', 'Dataset updated'); // let other livewire components know the radar status has changed

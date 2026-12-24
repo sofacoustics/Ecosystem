@@ -291,10 +291,22 @@ class DatabaseRadarDatasetBridge extends RadarBridge
 		$endpoint = '/datasets/'.$this->database->radar_id;
 		$this->content = null; // save the content sent to RADAR
 		$this->endpoint = $endpoint; // save the endpoint sent to RADAR
-		$response = $this->get($endpoint);
-		if($response->status() == 404)
-		{
-			$this->message = 'The corresponding RADAR dataset is missing! (Error: 404)';
+		try {
+			$response = $this->get($endpoint);
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			if($e->response?->status() != 404)
+				throw $e; // other HTTP errors: unchanged
+			// The RADAR dataset was deleted in RADAR (e.g. directly in the Datathek), but the database
+			// still has its radar_id. Do not reset anything automatically, tell the user how to fix it.
+			$this->message = "The corresponding RADAR dataset (ID {$this->database->radar_id}) could not be found at RADAR. "
+				. 'The DOI needs to be reset: click on "Reset DOI" to obtain a consistent state.';
+			app('log')->warning('RADAR dataset not found (404) for database', [
+				'feature' => 'database-radar-dataset',
+				'database_id' => $this->database->id,
+				'radar_id' => $this->database->radar_id,
+				'doi' => $this->database->doi,
+				'target_url' => config('services.radar.baseurl'),
+			]);
 			return false;
 		}
 		$this->message = 'The RADAR metadata has been successfully read from the RADAR server';
@@ -639,31 +651,19 @@ class DatabaseRadarDatasetBridge extends RadarBridge
 		return false;
 	}
 
-	// check if RADAR dataset exists or clean up
-	public function verifyOrRemove() : void
+	/*
+	 * Check that the RADAR dataset of this database exists (only before publication was requested).
+	 *
+	 * Returns false (with $this->message) if RADAR reports it as missing (404), true otherwise.
+	 * Nothing is reset automatically: the DOI must be reset explicitly ("Reset DOI").
+	 */
+	public function verifyExists() : bool
 	{
-		$start = microtime(true);
-		if($this->database->radar_id != null)
+		if($this->database->radar_id != null && $this->database->radar_status < 2)
 		{
-			if($this->database->radar_status < 2)
-			{
-				if(!$this->read())
-				{
-					if($this->status == 404)
-					{
-						app('log')->notice('Removing all RADAR IDs for this database since it can\'t be found!', [
-							'feature' => 'database-radar-dataset',
-							'database_id' => $this->database->id,
-							'radar_id' => $this->database->radar_id,
-							'status' => $this->status,
-							'details' => $this->details,
-							'target_url' => config('services.radar.baseurl'),
-							'duration' => microtime(true) - $start
-						]);
-						$this->database->resetRADAR();
-					}
-				}
-			}
+			if(!$this->read() && $this->status == 404)
+				return false; // read() has set the message and logged a warning
 		}
+		return true;
 	}
 }

@@ -244,10 +244,22 @@ class ToolRadarDatasetBridge extends RadarBridge
 		$endpoint = '/datasets/'.$this->tool->radar_id;
 		$this->content = null;
 		$this->endpoint = $endpoint;
-		$response = $this->get($endpoint);
-		if($response->status() == 404)
-		{
-			$this->message = 'The corresponding RADAR dataset is missing! (Error: 404)';
+		try {
+			$response = $this->get($endpoint);
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			if($e->response?->status() != 404)
+				throw $e; // other HTTP errors: unchanged
+			// The RADAR dataset was deleted in RADAR (e.g. directly in the Datathek), but the tool
+			// still has its radar_id. Do not reset anything automatically, tell the user how to fix it.
+			$this->message = "The corresponding RADAR dataset (ID {$this->tool->radar_id}) could not be found at RADAR. "
+				. 'The DOI needs to be reset: click on "Reset DOI" to obtain a consistent state.';
+			app('log')->warning('RADAR dataset not found (404) for tool', [
+				'feature' => 'tool-radar-dataset',
+				'tool_id' => $this->tool->id,
+				'radar_id' => $this->tool->radar_id,
+				'doi' => $this->tool->doi,
+				'target_url' => config('services.radar.baseurl'),
+			]);
 			return false;
 		}
 		$this->message = 'The RADAR metadata has been successfully read from the RADAR server';
