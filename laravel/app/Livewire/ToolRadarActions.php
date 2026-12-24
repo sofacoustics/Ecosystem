@@ -129,6 +129,15 @@ class ToolRadarActions extends Component
 	*/
 	public function deleteFromRadar()
 	{
+		$this->reset('error');
+		// a dataset under review cannot be deleted in RADAR: refuse before sending any request
+		// (uses the state loaded on page load / 'Refresh Status')
+		if($this->state === 'REVIEW')
+		{
+			$this->error = 'The RADAR dataset is under review (persistent publication requested) and cannot be deleted. '
+				. 'Use "Reject Persistent Publication" first, then delete. If the state has just changed, click "Refresh Status".';
+			return;
+		}
 		$this->dispatch('status-message', 'Starting to delete the RADAR dataset');
 		$radar = new ToolRadarDatasetBridge($this->tool);
 		if($radar->delete())
