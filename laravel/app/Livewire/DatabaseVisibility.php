@@ -11,6 +11,7 @@ use App\Models\Database;
 
 use App\Http\Resources\DatabaseResource;
 use App\Services\DatabaseRadarDatasetBridge;
+use App\Services\RadarBridge;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -170,6 +171,15 @@ class DatabaseVisibility extends Component
 			Log::info('DOI assigned to database', [...$logContext, 'duration' => microtime(true) - $start]);
 			Mail::to($this->database->user->email)->queue(new DatabaseDOIAssigned($this->database));
 			Mail::to(config('mail.to.admins'))->queue(new DatabaseDOIAssigned($this->database, true));
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			// RADAR (or the web server in front of it) rejected a request: show a readable message
+			// instead of the generic error page. The full response is logged by RadarBridge.
+			$throwableException = new ReferenceException("Assigning the DOI to database '".$this->database->id."' failed: the RADAR server rejected a request", 0, $e);
+			Mail::to($this->database->user->email)->queue(new DatabaseDOIAssignmentFailed($this->database, false, $throwableException));
+			Mail::to(config('mail.to.admins'))->queue(new DatabaseDOIAssignmentFailed($this->database, true, $throwableException));
+			$this->error = 'The RADAR server rejected a request. ' . RadarBridge::describeFailedResponse($e->response)
+				. ' (Reference: ' . $throwableException->getReference() . ')';
+			return;
 		} catch (\Throwable $e) {
 			// Wrap it in your custom exception to generate the reference
 			$throwableException = new ReferenceException("Assigning the DOI to database '".$this->database->id."' failed due to an exception", 0, $e);
@@ -186,6 +196,16 @@ class DatabaseVisibility extends Component
 	public function submitToPublish()
 	{
 		$this->authorize('own', $this->database);
+		try {
+			return $this->submitToPublishSteps();
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			// RADAR (or the web server in front of it) rejected a request: show a readable message
+			$this->error = 'The RADAR server rejected a request. ' . RadarBridge::describeFailedResponse($e->response);
+		}
+	}
+
+	protected function submitToPublishSteps() // not public: must not be callable from the browser
+	{
 		//$this->dispatch('status-message', 'Updating metadata');
 		$this->error = "";
 		$this->warning = "";

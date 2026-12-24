@@ -380,7 +380,23 @@ class ToolRadarDatasetBridge extends RadarBridge
 		$endpoint = "/workspaces/$this->workspace/datasets/";
 		$this->content = $arrayBody;
 		$this->endpoint = $endpoint;
-		$response = $this->post($endpoint, $arrayBody);
+		try {
+			$response = $this->post($endpoint, $arrayBody);
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			// HTTP error (4xx/5xx): return false with a readable message instead of throwing,
+			// so that callers can show it to the user (the full body is logged by logFailedResponse())
+			$this->message = "Failed to create the RADAR dataset!";
+			$this->details = self::describeFailedResponse($e->response);
+			app('log')->warning('Failed to create RADAR dataset for tool', [
+				'feature' => 'tool-radar-dataset',
+				'tool_id' => $this->tool->id,
+				'target_url' => config('services.radar.baseurl'),
+				'status' => $this->status,
+				'details' => $this->details,
+				'duration' => microtime(true) - $start
+			]);
+			return false;
+		}
 		if($response->status() == '201')
 		{
 			$this->tool->radar_id = $this->getJsonValue('id', $response);

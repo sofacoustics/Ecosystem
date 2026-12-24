@@ -8,6 +8,7 @@ use App\Http\Resources\ToolResource;
 use App\Mail\ToolDOIAssigned;
 use App\Mail\ToolPersistentPublicationRequested;
 use App\Services\ToolRadarDatasetBridge;
+use App\Services\RadarBridge;
 
 use Illuminate\Support\Facades\Mail;
 
@@ -44,8 +45,19 @@ class ToolDoi extends Component
 	}
 
 	public function assignDOI()
-	{	
+	{
 		$this->authorize('own', $this->tool);
+		try {
+			return $this->assignDOISteps();
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			// RADAR (or the web server in front of it) rejected a request: show a readable message
+			// instead of the generic error page. The full response is logged by RadarBridge.
+			$this->error = 'The RADAR server rejected a request. ' . RadarBridge::describeFailedResponse($e->response);
+		}
+	}
+
+	protected function assignDOISteps() // not public: must not be callable from the browser
+	{
 		$start = microtime(true);
 		$this->dispatch('status-message', 'Starting DOI assignment');
 		$this->error = "";
@@ -134,6 +146,16 @@ class ToolDoi extends Component
 	public function submitToPublish()
 	{
 		$this->authorize('own', $this->tool);
+		try {
+			return $this->submitToPublishSteps();
+		} catch (\Illuminate\Http\Client\RequestException $e) {
+			// RADAR (or the web server in front of it) rejected a request: show a readable message
+			$this->error = 'The RADAR server rejected a request. ' . RadarBridge::describeFailedResponse($e->response);
+		}
+	}
+
+	protected function submitToPublishSteps() // not public: must not be callable from the browser
+	{
 		$this->error = "";
 		$this->warning = "";
 

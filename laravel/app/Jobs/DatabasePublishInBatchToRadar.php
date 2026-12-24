@@ -90,7 +90,8 @@ class DatabasePublishInBatchToRadar implements ShouldQueue
 			// 1 Create the RADAR dataset
 			$radar = new DatabaseRadarDatasetBridge($this->database);
 			if(!$radar->create()) {
-				//jw:tmp commenting out to see if RADAR throws an exception: throw new \RuntimeException('DatabasePublishInBatchToRadar job exception: failed to create RADAR dataset');
+				// create() returns false on HTTP errors (instead of throwing): continue with the usual failure handling below
+				throw new \RuntimeException('DatabasePublishInBatchToRadar job exception: failed to create RADAR dataset. ' . $radar->message . ' ' . $radar->details);
 			}
 			// 2. Upload the datasets in batches
 			app(DatabaseDispatchDatasetsInBatchToRadar::class)->handle($this->database, $this->user->id);

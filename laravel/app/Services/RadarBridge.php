@@ -161,6 +161,36 @@ class RadarBridge
 		return $this->ensureUTF8($response);
 	}
 
+	/*
+	 * Return a short, readable description of a failed RADAR response (4xx/5xx), for users.
+	 *  - JSON from RADAR: its 'exception'/'message'/'error'
+	 *  - HTML (e.g. a web server error page): the text without tags, shortened
+	 * A 403 with an HTML page means that the request was blocked by the web server in front
+	 * of RADAR (e.g. a firewall rule), not by RADAR itself - most likely because of the content.
+	 */
+	public static function describeFailedResponse(?\Illuminate\Http\Client\Response $response) : string
+	{
+		if ($response === null)
+			return 'No response from the RADAR server.';
+		$status = $response->status();
+		$body = $response->body();
+		$json = json_decode($body, true);
+		if (is_array($json))
+		{
+			$msg = $json['exception'] ?? $json['message'] ?? $json['error'] ?? null;
+			if ($msg !== null && !is_string($msg))
+				$msg = json_encode($msg);
+			return "HTTP $status: " . ($msg ?: $response->reason());
+		}
+		$text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($body))));
+		$msg = "HTTP $status: " . ($text !== '' ? mb_strimwidth($text, 0, 300, '...') : $response->reason());
+		if ($status == 403 && str_contains(strtolower($response->header('Content-Type')), 'text/html'))
+			$msg .= ' -- The request was blocked by the web server in front of RADAR, not by RADAR itself, '
+				. 'probably because of the content of the metadata (e.g., title, creators, related identifiers, license text). '
+				. 'Please contact the administrators of the SONICOM Ecosystem.';
+		return $msg;
+	}
+
 	////////////////////////////////////////////////////////////////////////////////
 	// Protected
 	////////////////////////////////////////////////////////////////////////////////
