@@ -55,6 +55,6 @@ Consequences: migrations must be safe to run on live data (no destructive change
 - **Never read, print, modify or commit `.env*` files** (`.env`, `.env.dev`, `.env.live`, backups). They contain credentials. Only `.env.example` may be edited.
 - Do not run `migrate:fresh`, `migrate:reset`, `db:wipe` or test seeders unless explicitly asked.
 - Do not call the RADAR API or trigger DOI actions.
-- Dataset names and dataset definition names must be unique within a database and must not contain `<>:&"\|?*/` (they are used as file/folder names in downloads and RADAR uploads).
+- Dataset names and dataset definition names must be unique within a database. Dataset names, dataset definition names, datafile names and database titles must not contain `/:"*?<>|\&` or control characters (they are used as file/folder names in downloads and RADAR uploads); `[]` are allowed. These characters are removed (with a warning to the user), not rejected. The rule is defined once in `App\Support\SafeName` (also used by the bulk upload JavaScript) — use it for any new name field.
 - Metadata fields follow the RADAR schema; check `history.txt` ("Metadata status") before adding or changing metadata.
 - Production code runs on Linux; the development machine is Windows. Use forward slashes in paths and keep LF line endings in shell scripts.
