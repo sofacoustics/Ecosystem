@@ -17,6 +17,7 @@ class DatasetForm extends Component
 	public $dataset; // Dataset model. Note: since this can be null, we can't specify it as a Dataset
 
 	public $name;
+	public $nameWarning; // shown below the field if the name contains forbidden characters (App\Support\SafeName)
 	public $description;
 	
 	protected $messages = [
@@ -39,12 +40,19 @@ class DatasetForm extends Component
 			}
 	}
 
+	public function updatedName()
+	{
+		$this->nameWarning = \App\Support\SafeName::warning($this->name);
+	}
+
 	public function save()
 	{
 			if($this->dataset)
 				$this->authorize('update', $this->dataset);
 			else
 				$this->authorize('create', [Dataset::class, $this->database]);
+			$this->name = \App\Support\SafeName::clean($this->name); // remove forbidden characters (the user has been warned)
+			$this->nameWarning = null;
 			$isNew = !$this->dataset;
 			$regex = 'not_regex:/[<>:&\"\\\|\?\*\/]/i';  // must not contain <>:&"\|?*/
 			if($isNew)

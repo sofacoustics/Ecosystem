@@ -16,6 +16,7 @@ class DatasetdefForm extends Component
 	public $database;
 	public $datasetdef;
 	public $name;
+	public $nameWarning; // shown below the field if the name contains forbidden characters (App\Support\SafeName)
 	public $description;
 	#[Locked]
 	public $database_id;
@@ -71,12 +72,19 @@ class DatasetdefForm extends Component
 		}
 	}
 	
+	public function updatedName()
+	{
+		$this->nameWarning = \App\Support\SafeName::warning($this->name);
+	}
+
 	public function save()
 	{
 		if($this->datasetdef)
 			$this->authorize('update', [$this->datasetdef, $this->database]);
 		else
 			$this->authorize('update', $this->database); // adding a definition = modifying the database
+		$this->name = \App\Support\SafeName::clean($this->name); // remove forbidden characters (the user has been warned)
+		$this->nameWarning = null;
 		$regex = 'not_regex:/[<>:&\"\\\|\?\*\/]/i';  // must not contain <>:&"\|?*/
 		$isNew = !$this->datasetdef;
 

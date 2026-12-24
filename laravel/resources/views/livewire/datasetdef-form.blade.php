@@ -18,7 +18,8 @@
 	<form wire:submit.prevent="save">
 		<div class="mb-4">
 			<label for="Name" class="{{ $labelClass }}">Name (*):</label>
-			<input wire:model="name" type="text" id="name" class="{{ $inputClass }}" required />
+			<input wire:model.blur="name" type="text" id="name" class="{{ $inputClass }}" required />
+			@if($nameWarning)<p class="text-yellow-700 text-sm mt-1">{{ $nameWarning }}</p>@endif
 			@error('name')
 				<span class="text-red-500">{{ $message }}</span>
 			@enderror

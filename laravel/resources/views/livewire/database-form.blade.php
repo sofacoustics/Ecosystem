@@ -3,10 +3,11 @@
 			
 		<div class="mb-4">
 		  <label for="title" class="text-gray-700 mb-2 block font-bold">Title (*):</label>
-		  <input wire:model="title" type="text" id="title"
+		  <input wire:model.blur="title" type="text" id="title"
 				placeholder="Input the main title of the database. The title does not need to be unique within the Ecosystem."
 				class="text-gray-700 w-full rounded-lg border px-3 py-2 focus:outline-none"
 				required />
+		  @if($titleWarning)<p class="text-yellow-700 text-sm mt-1">{{ $titleWarning }}</p>@endif
 		  @error('title') <span class="text-red-500">{{ $message }}</span> @enderror
 		</div>
 		

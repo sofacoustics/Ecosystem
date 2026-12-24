@@ -18,6 +18,7 @@ class DatabaseForm extends Component
 	#[Locked]
 	public $isNew = false;
 	public $title;
+	public $titleWarning; // shown below the field if the title contains forbidden characters (App\Support\SafeName)
 	public $additionaltitle;
 	public $additionaltitletype;
 	public $descriptiongeneral;
@@ -97,12 +98,19 @@ class DatabaseForm extends Component
 		$this->additionalrights = $database->additionalrights;
 	}
 
+	public function updatedTitle()
+	{
+		$this->titleWarning = \App\Support\SafeName::warning($this->title);
+	}
+
 	public function save()
 	{
 		if($this->isNew)
 			$this->authorize('create', Database::class);
 		else
 			$this->authorize('update', $this->database);
+		$this->title = \App\Support\SafeName::clean($this->title); // remove forbidden characters (the user has been warned)
+		$this->titleWarning = null;
 
 		$this->validate();
 

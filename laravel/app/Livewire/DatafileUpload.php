@@ -103,7 +103,14 @@ class DatafileUpload extends Component
 			// remove old files when editing existing file
 			$this->datafile->clean(); //jw:todo
 		}
-		$datafile->name = $this->file->getClientOriginalName();
+		// remove forbidden characters from the file name (App\Support\SafeName); the user is told after the redirect
+		$originalName = $this->file->getClientOriginalName();
+		$datafile->name = \App\Support\SafeName::clean($originalName);
+		if($datafile->name === '')
+			$datafile->name = 'datafile'; // only forbidden characters in the name
+		if($datafile->name !== $originalName)
+			session()->flash('status', "The file name \"$originalName\" contains characters which are not allowed ("
+				. (\App\Support\SafeName::removed($originalName) ?? 'spaces at the beginning/end') . "). The file has been saved as \"$datafile->name\".");
 		$datafile->mimetype = $mimetype; // save this so we don't need to guess it again (yes - this and other functions guess what it is based on it's content)
 		//session()->flash('status', "Datafile (id=$datafile->id) is being saved to the database");
 		$datafile->save(); // save so datafile has ID (necessary for saving file)

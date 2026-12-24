@@ -89,6 +89,7 @@
 			<small>Pattern for the datasets names: (use &lt;ID&gt; to encode an identifier changing with each dataset)</small>
 				<input class="w-full" type="text" placeholder="Can include <ID>, e.g., name <ID>. Must not be empty." id="dsn_pattern" required
 					wire:model.blur="datasetnamefilter" />
+				@if($datasetnamefilterWarning)<p class="text-yellow-700 text-sm">{{ $datasetnamefilterWarning }}</p>@endif
 			@foreach ($database->datasetdefs as $index => $datasetdef)
 				<small>#{{ $loop->index+1}}: Pattern for the datafile names of <b>{{ $datasetdef->name }}</b>:</small>
 					<input class="w-full" type="text" placeholder="Can include <ID>, <NUM> or <ANY>, e.g. prefix<ID>_maytest<ANY>.ext. Can be empty to exclude a datasetfile."
@@ -387,14 +388,18 @@
 		data = _checkAll(data);
 	});
 			
-	// Dataset name rules, same as on the server (App\Models\Dataset::nameProblem). Returns null if OK.
-	const datasetNameForbiddenChars = @js(\App\Models\Dataset::NAME_FORBIDDEN_CHARS);
+	// Name rules, same as on the server (App\Support\SafeName::clean, App\Models\Dataset::nameProblem).
+	const datasetNameForbiddenChars = @js(\App\Support\SafeName::FORBIDDEN_CHARS);
+	function cleanName(name)
+	{	// remove control characters (Unicode Cc) and forbidden characters, trim
+		name = name.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
+		for (const c of datasetNameForbiddenChars) name = name.split(c).join("");
+		return name.trim();
+	}
 	function datasetNameProblem(name, descr)
-	{
-		if (name.trim() === "") return "empty name";
+	{	// for already cleaned names
+		if (name === "") return "empty name";
 		if (name.length > 255) return "longer than 255 characters";
-		let found = [...datasetNameForbiddenChars].filter((c) => name.includes(c));
-		if (found.length) return "contains " + found.join(" ");
 		if (descr.length > 255) return "description longer than 255 characters";
 		return null;
 	}
@@ -475,6 +480,7 @@
 		let fn_array = []; // 2D array of filtered filenames (outer dim: datasets, inner dim: datafile defs)
 		let dsn_cnt = 0; skipped_cnt = 0; matched_cnt = 0; conflict_cnt = 0;
 		let invalidNames = []; // generated dataset names which are not allowed (see datasetNameProblem)
+		let cleanedNames = []; // generated dataset names from which forbidden characters have been removed
 		let existingFilesMetadata = $wire.get('existingFilesMetadata');
 		let datasetdefIds = $wire.get('datasetdefIds');
 		for (let i = 0; i < data.allFiles.length; i++)
@@ -498,7 +504,9 @@
 					{
 						let end_id = fn.substring(beg_id_array[j]).search(postfix_array[j])+beg_id_array[j]; // zahl ende: beginn von postfix gefunden in fn, beginnend mit beg_id, falls postfix im fn VOR <id> wäre
 						let id = fn.substring(beg_id_array[j],end_id); // <ID> gefunden
-						let name = dsn_pattern.replace("<ID>", id); // baue Name mit neuem ID zusammen
+						let rawName = dsn_pattern.replace("<ID>", id); // baue Name mit neuem ID zusammen
+						let name = cleanName(rawName); // remove forbidden characters (e.g. from the <ID> part of the file name)
+						if (name !== rawName && !cleanedNames.includes(name)) cleanedNames.push(name);
 						let descr = descr_pattern.replace("<ID>", id); // baue Description mit neuem ID zusammen
 							// invalid dataset name or description: do not use this file, list it with the reason
 						let problem = datasetNameProblem(name, descr);
@@ -566,6 +574,7 @@
 			"<b>Matching but conflicting files:</b> " + String(conflict_cnt) + " files<br>" +
 			"<b>Non-matching files:</b> " + String(skipped_cnt) + " files<br>" +
 			"<b>Datasets matched</b>: " + String(dsn_cnt) + "<br>" + 
+			(cleanedNames.length ? "<b class=\"text-yellow-700\">Dataset names cleaned (forbidden characters removed):</b> " + String(cleanedNames.length) + "<br>" : "") +
 			(invalidNames.length ? "<b class=\"text-red-600\">Invalid dataset names (not uploaded, see list of skipped files):</b> <span class=\"text-red-600\">" + String(invalidNames.length) + "</span><br>" : "") +
 			"<b>Datafiles with assigned files:</b> " + String(fn_cnt_array.reduce((a, b) => a + b)) + "<br>" + 
 			"<b>Datafiles remaining empty:</b> " + String(dsn_cnt * df_array.length - fn_cnt_array.reduce((a, b) => a + b)) + "<br>";

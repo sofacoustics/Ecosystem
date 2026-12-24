@@ -19,9 +19,9 @@ class Dataset extends Model
 
 	/*
 	 * Characters not allowed in dataset names (names are used as file/folder names in downloads
-	 * and RADAR uploads). Also used by the bulk upload (DatabaseUpload, incl. its JavaScript).
+	 * and RADAR uploads). The rule is defined in App\Support\SafeName (also control characters).
 	 */
-	const NAME_FORBIDDEN_CHARS = '<>:&"\\|?*/';
+	const NAME_FORBIDDEN_CHARS = \App\Support\SafeName::FORBIDDEN_CHARS;
 
 	/*
 	 * Return null if $name is a valid dataset name, otherwise a short description of the problem.
@@ -34,8 +34,9 @@ class Dataset extends Model
 			return 'empty name';
 		if (mb_strlen($name) > 255)
 			return 'longer than 255 characters';
-		if (strpbrk($name, self::NAME_FORBIDDEN_CHARS) !== false)
-			return 'contains one of ' . self::NAME_FORBIDDEN_CHARS;
+		$removed = \App\Support\SafeName::removed($name);
+		if ($removed !== null)
+			return 'contains ' . $removed;
 		return null;
 	}
 

@@ -22,6 +22,7 @@ class DatabaseUpload extends Component
 	public Database $database;
 	public $datasetdefIds; // array of datasetdef ids
 	public $datasetnamefilter;
+	public $datasetnamefilterWarning; // shown below the field if forbidden characters have been removed (App\Support\SafeName)
 	public $descriptionfilter;
 	public $datafilenamefilters= [];
 	public $datasetsCount = 0;
@@ -98,6 +99,9 @@ class DatabaseUpload extends Component
 		switch($property)
 		{
 			case 'datasetnamefilter':
+				// remove forbidden characters right after entering (placeholders like <ID> are kept)
+				$this->datasetnamefilterWarning = \App\Support\SafeName::warning($this->datasetnamefilter, true);
+				$this->datasetnamefilter = \App\Support\SafeName::cleanPattern($this->datasetnamefilter);
 				$this->database->bulk_upload_dataset_name_filter = $this->datasetnamefilter;
 				$this->database->save();
 				break;
@@ -129,8 +133,9 @@ class DatabaseUpload extends Component
 		$datasetDesc = array_key_exists('datasetDesc', $this->uploadsMetadata[$index]) ? $this->uploadsMetadata[$index]['datasetDesc'] : '';
 		$datasetdefId = $this->uploadsMetadata[$index]['datasetdefId'];
 		$fileName = $this->uploadsMetadata[$index]['fileName'];
-		// validate dataset name and description (same rules as DatasetForm); the browser checks this
+		// clean and validate dataset name and description (same rules as DatasetForm); the browser does this
 		// already, but the values come from the browser and could be manipulated
+		$datasetName = \App\Support\SafeName::clean($datasetName);
 		$problem = Dataset::nameProblem($datasetName);
 		if ($problem === null && mb_strlen((string) $datasetDesc) > 255)
 			$problem = 'description longer than 255 characters';
@@ -150,7 +155,7 @@ class DatabaseUpload extends Component
 			return;
 		}
 		$this->debug(2, "Processing upload $index");
-		$originalName = $file->getClientOriginalName();
+		$originalName = \App\Support\SafeName::clean($file->getClientOriginalName()); // remove forbidden characters from the file name
 		if("$originalName" == "")
 			$this->error('trying to create a datafile with an empty name');
 		// create dataset
